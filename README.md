@@ -8,7 +8,7 @@ This repo has three Flowise components:
 - **MIND** memory node (Memory category): session chat memory backed by MIND. Before each answer it pulls the most relevant long-term context from MIND. After each answer it saves the turn to MIND as a private entry.
 - **MIND** tools node (Tools category): two agent tools, `mind_query` (search your MIND) and `mind_remember` (save a private entry).
 
-The same code is proposed upstream in a pull request to FlowiseAI/Flowise. Until that PR is merged, add the nodes to your own Flowise with the steps below.
+FlowiseAI archived the Flowise repository on August 13, 2026 ([The Future of Flowise](https://github.com/FlowiseAI/Flowise/discussions/6727)), so it no longer takes new nodes. The code is still Apache-2.0 and many teams run it or their own forks. This repo adds MIND to any Flowise checkout or fork with the steps below. CI tests it against the final Flowise `main` every week.
 
 ## Install
 
