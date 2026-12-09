@@ -1,0 +1,62 @@
+name: CI
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+    schedule:
+        - cron: '0 9 * * 1'
+permissions:
+    contents: read
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        env:
+            PUPPETEER_SKIP_DOWNLOAD: true
+            CYPRESS_INSTALL_BINARY: 0
+        steps:
+            - name: Check out mind-flowise
+              uses: actions/checkout@v6
+              with:
+                  path: mind-flowise
+            - name: Check out Flowise main
+              uses: actions/checkout@v6
+              with:
+                  repository: FlowiseAI/Flowise
+                  ref: main
+                  path: Flowise
+            - name: Copy the MIND files into Flowise
+              run: bash mind-flowise/scripts/install.sh Flowise
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 10.26.0
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24.15.0
+                  cache: pnpm
+                  cache-dependency-path: Flowise/pnpm-lock.yaml
+            - name: Install
+              working-directory: Flowise
+              run: pnpm install --frozen-lockfile
+            - name: Lint the MIND files
+              working-directory: Flowise
+              run: |
+                  FILES="packages/components/nodes/memory/MIND/MIND.ts packages/components/nodes/memory/MIND/MIND.test.ts packages/components/nodes/tools/MIND/MIND.ts packages/components/nodes/tools/MIND/MIND.test.ts packages/components/credentials/MINDApi.credential.ts packages/components/src/mindUtils.ts"
+                  pnpm exec eslint --max-warnings 0 $FILES
+                  pnpm exec prettier --check $FILES
+            - name: Unit tests
+              working-directory: Flowise/packages/components
+              run: pnpm exec jest nodes/memory/MIND nodes/tools/MIND
+            - name: Build flowise-components
+              working-directory: Flowise
+              env:
+                  NODE_OPTIONS: '--max_old_space_size=6144'
+              run: pnpm turbo run build --filter=flowise-components...
+            - name: Check the build output
+              working-directory: Flowise/packages/components/dist
+              run: |
+                  test -f credentials/MINDApi.credential.js
+                  test -f nodes/memory/MIND/MIND.js
+                  test -f nodes/tools/MIND/MIND.js
+                  test -f nodes/memory/MIND/mind.svg
+                  test -f nodes/tools/MIND/mind.svg
