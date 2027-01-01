@@ -1,5 +1,5 @@
 /**
- * Minimal client for the MIND Developer REST API (https://m-i-n-d.ai/developer).
+ * Minimal client for the MIND Developer REST API (https://docs.m-i-n-d.ai).
  * Used by the MIND memory node and the MIND tools node.
  */
 
